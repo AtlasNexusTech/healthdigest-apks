@@ -1,49 +1,52 @@
 # HealthDigest APKs
 
-Téléchargements APK pour **HealthDigest**.
+Dernière version : **v3e-dual-transport**.
 
-La dernière version est **v3d-datalayer-routing**.
+Cette version corrige le problème “la montre dit envoyé mais le téléphone ne récupère rien” en utilisant deux canaux Wear OS Data Layer :
 
-Elle corrige le routage Wear OS Data Layer : le téléphone et la montre utilisent maintenant le même package applicatif `com.healthdigest.app`, signé avec la même clé locale, afin que les messages envoyés par la montre soient reçus par le listener du téléphone.
+1. `MessageClient.sendMessage` pour l’envoi immédiat ;
+2. `DataClient.putDataItem` urgent pour un transport persistant plus fiable.
+
+Le téléphone écoute maintenant les deux :
+
+- `onMessageReceived` ;
+- `onDataChanged`.
+
+L’écran téléphone affiche aussi :
+
+- total de mesures stockées ;
+- dernière donnée reçue ;
+- dernière source (`message` ou `dataitem`) ;
+- dernier appareil.
 
 ## Assets
 
-- `HealthDigest-phone-inapp.apk` — application téléphone Android/Redmi.
-- `HealthDigest-watch-datalayer.apk` — application OnePlus Watch 3 / Wear OS.
+- `HealthDigest-phone-inapp-dual.apk` — application téléphone Android/Redmi.
+- `HealthDigest-watch-dual.apk` — application OnePlus Watch 3 / Wear OS.
 
-## Fonctionnalités
+## Installation propre recommandée
 
-### Téléphone
+Téléphone :
 
-- digest in-app ;
-- plus d’écran e-mail/SMTP ;
-- stockage local Room ;
-- journal local des dernières mesures ;
-- notification immédiate quand des données montre arrivent ;
-- digest périodique environ toutes les 3h ;
-- silence automatique entre 23h et 08h.
+```bash
+adb uninstall com.healthdigest.app || true
+adb install HealthDigest-phone-inapp-dual.apk
+```
 
-### Montre
-
-- bouton `Démarrer collecte FC/pas` ;
-- collecte FC/pas via Wear OS Health Services quand disponible ;
-- envoi au téléphone via Wear OS Data Layer ;
-- bouton `Test tunnel`.
-
-## Installation recommandée
-
-Comme la version précédente de la montre avait un mauvais package (`com.healthdigest.watch`), désinstalle-la d’abord sur la montre :
+Montre :
 
 ```bash
 adb -s DEVICE_ID_WATCH uninstall com.healthdigest.watch || true
 adb -s DEVICE_ID_WATCH uninstall com.healthdigest.app || true
-adb -s DEVICE_ID_WATCH install HealthDigest-watch-datalayer.apk
+adb -s DEVICE_ID_WATCH install HealthDigest-watch-dual.apk
 ```
 
-Sur téléphone, désinstalle l’ancienne app si l’écran e-mail apparaît encore :
+## Test
 
-```bash
-adb uninstall com.healthdigest.app || true
-adb install HealthDigest-phone-inapp.apk
-```
+1. Ouvrir l’app téléphone.
+2. Autoriser les notifications.
+3. Ouvrir HealthDigest Watch.
+4. Appuyer sur `Test tunnel`.
+5. Sur téléphone, appuyer sur `Actualiser le digest`.
+6. Vérifier `Dernière source : message` ou `dataitem`.
 
