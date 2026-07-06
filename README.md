@@ -2,73 +2,48 @@
 
 Téléchargements APK pour **HealthDigest**.
 
-La dernière version utile est **v3c-inapp-notifications**.
+La dernière version est **v3d-datalayer-routing**.
 
-Elle contient deux APKs séparés, non minifiés :
+Elle corrige le routage Wear OS Data Layer : le téléphone et la montre utilisent maintenant le même package applicatif `com.healthdigest.app`, signé avec la même clé locale, afin que les messages envoyés par la montre soient reçus par le listener du téléphone.
 
-- `HealthDigest-phone-inapp.apk` — application téléphone Redmi / Android.
-- `HealthDigest-watch.apk` — application OnePlus Watch 3 / Wear OS.
+## Assets
 
-## Fonctionnalités v3c
+- `HealthDigest-phone-inapp.apk` — application téléphone Android/Redmi.
+- `HealthDigest-watch-datalayer.apk` — application OnePlus Watch 3 / Wear OS.
 
-### Module téléphone
+## Fonctionnalités
 
-- plus aucun écran de configuration e-mail ;
-- aucun identifiant SMTP ;
-- digest directement dans l’application ;
-- réception des mesures de la montre via Wear OS Data Layer ;
+### Téléphone
+
+- digest in-app ;
+- plus d’écran e-mail/SMTP ;
 - stockage local Room ;
 - journal local des dernières mesures ;
 - notification immédiate quand des données montre arrivent ;
 - digest périodique environ toutes les 3h ;
 - silence automatique entre 23h et 08h.
 
-### Module montre
+### Montre
 
-- écran Wear OS minimal ;
 - bouton `Démarrer collecte FC/pas` ;
-- collecte fréquence cardiaque + pas via Wear OS Health Services quand la montre expose ces données ;
-- envoie les données au téléphone via Data Layer ;
-- bouton `Test tunnel` pour diagnostiquer la connexion montre → téléphone.
+- collecte FC/pas via Wear OS Health Services quand disponible ;
+- envoi au téléphone via Wear OS Data Layer ;
+- bouton `Test tunnel`.
 
-## Installation
+## Installation recommandée
 
-### Téléphone Redmi
+Comme la version précédente de la montre avait un mauvais package (`com.healthdigest.watch`), désinstalle-la d’abord sur la montre :
 
 ```bash
-adb install -r HealthDigest-phone-inapp.apk
+adb -s DEVICE_ID_WATCH uninstall com.healthdigest.watch || true
+adb -s DEVICE_ID_WATCH uninstall com.healthdigest.app || true
+adb -s DEVICE_ID_WATCH install HealthDigest-watch-datalayer.apk
 ```
 
-Si une ancienne version e-mail reste visible, désinstalle d’abord :
+Sur téléphone, désinstalle l’ancienne app si l’écran e-mail apparaît encore :
 
 ```bash
-adb uninstall com.healthdigest.app
+adb uninstall com.healthdigest.app || true
 adb install HealthDigest-phone-inapp.apk
 ```
 
-### OnePlus Watch 3
-
-Lister les appareils :
-
-```bash
-adb devices
-```
-
-Installer sur la montre :
-
-```bash
-adb -s DEVICE_ID_WATCH install -r HealthDigest-watch.apk
-```
-
-Si Android refuse à cause d'une ancienne signature :
-
-```bash
-adb -s DEVICE_ID_WATCH uninstall com.healthdigest.watch
-adb -s DEVICE_ID_WATCH install HealthDigest-watch.apk
-```
-
-## Notes
-
-- Les APKs sont des builds de test sideload.
-- La collecte avancée SpO₂ / HRV / sommeil n'est pas encore complète dans cette version.
-- La version actuelle priorise le chemin utile minimal : montre → téléphone → stockage local → digest in-app + notification.
