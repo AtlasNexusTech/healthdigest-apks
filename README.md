@@ -1,6 +1,6 @@
 # HealthDigest
 
-HealthDigest est un prototype Android + Wear OS pour récupérer des mesures de santé depuis une montre Wear OS et les afficher sur le téléphone, **sans e-mail ni SMTP**.
+HealthDigest est un prototype Android + Wear OS pour récupérer des mesures de santé depuis une montre Wear OS et les afficher sur le téléphone.
 
 Le projet fonctionne avec deux APKs :
 
@@ -38,7 +38,6 @@ La v3f corrige le manifeste téléphone :
 - Notifications Android quand des données arrivent.
 - Digest périodique environ toutes les 3h.
 - Silence automatique entre 23h et 08h.
-- Aucun e-mail, aucun SMTP, aucun identifiant externe.
 
 ### Montre
 
